@@ -1,3 +1,4 @@
+import { isAllowedApodMediaUrl } from "app/lib/safe-url";
 import { unstable_rethrow } from "next/navigation";
 import ClientSideApod from "./client-side-apod";
 
@@ -54,6 +55,7 @@ function parseApod(payload: unknown): APODType {
 
   // WordPress API: `url` is the article permalink; the picture is `hdurl`.
   const url = mediaType === "image" ? hdurl : permalink || hdurl;
+  const resolvedMediaType = mediaType === "video" ? "video" : "image";
   const now = new Date();
   const yesterday = new Date(now.getTime() - 86400000);
   const allowedDates = new Set([
@@ -73,7 +75,8 @@ function parseApod(payload: unknown): APODType {
       (url.includes("/image-article/") || !/\.(jpe?g|png|gif|webp)(\?|$)/i.test(url))) ||
     !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
     !allowedDates.has(date) ||
-    explanation.length < 40
+    explanation.length < 40 ||
+    !isAllowedApodMediaUrl(url, resolvedMediaType)
   ) {
     throw new Error(
       `NASA APOD response was not a real picture (${title || "no title"})`
@@ -120,6 +123,6 @@ export default async function ApodPage() {
     unstable_rethrow(error);
     const message = describeError(error);
     console.error(`Failed to load APOD: ${message}`);
-    return <ClientSideApod error={message} />;
+    return <ClientSideApod error="Could not load today's picture." />;
   }
 }

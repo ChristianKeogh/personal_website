@@ -1,8 +1,22 @@
 import { ImageResponse } from "next/og";
 
+export const runtime = "nodejs";
+
+const MAX_TITLE_LENGTH = 120;
+
+function sanitizeTitle(raw: string | null): string {
+  const cleaned = (raw ?? "Christian Keogh")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, MAX_TITLE_LENGTH);
+
+  return cleaned || "Christian Keogh";
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const title = searchParams.get("title") || "Christian Keogh";
+  const title = sanitizeTitle(searchParams.get("title"));
 
   return new ImageResponse(
     (

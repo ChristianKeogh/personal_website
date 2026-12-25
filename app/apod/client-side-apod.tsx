@@ -70,6 +70,8 @@ export default function ClientSideApod({
                 className="w-full h-full"
                 allow="autoplay; encrypted-media"
                 allowFullScreen
+                sandbox="allow-scripts allow-same-origin allow-presentation"
+                referrerPolicy="strict-origin-when-cross-origin"
               />
             </div>
           )}
