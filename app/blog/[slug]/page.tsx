@@ -1,9 +1,12 @@
 import { getBlogPosts } from "app/blog/utils";
 import { CustomMDX } from "app/components/mdx";
 import ScrollProgress from "app/components/scroll-progress";
+import { jsonLdScript } from "app/lib/safe-url";
 import { baseUrl } from "app/sitemap";
 import { notFound } from "next/navigation";
 import { formatDate } from "../client-utils";
+
+export const dynamicParams = false;
 
 interface metadataInput {
   params: Promise<{ slug: string }>;
@@ -73,7 +76,7 @@ export default async function Blog(props: metadataInput) {
         type="application/ld+json"
         suppressHydrationWarning
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
+          __html: jsonLdScript({
             "@context": "https://schema.org",
             "@type": "BlogPosting",
             headline: post.metadata.title,
@@ -100,7 +103,7 @@ export default async function Blog(props: metadataInput) {
         </p>
       </div>
       <article className="prose">
-        <CustomMDX source={post.content} options={{ blockJS: false }} />
+        <CustomMDX source={post.content} />
       </article>
     </section>
   );

@@ -2,23 +2,30 @@ import { MDXRemote, MDXRemoteProps } from "next-mdx-remote/rsc";
 import Image from "next/image";
 import Link from "next/link";
 import React, { CSSProperties, ReactNode } from "react";
+import { isLocalImageSrc, isSafeHref } from "app/lib/safe-url";
 import { highlight } from "sugar-high";
 
 interface CustomLinkProps
   extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
-  href: string;
+  href?: string;
 }
 
-function CustomLink({ href, ...props }: CustomLinkProps) {
+function CustomLink({ href = "", ...props }: CustomLinkProps) {
+  if (!isSafeHref(href)) {
+    return <span {...props} />;
+  }
+
   if (href.startsWith("/")) {
     return <Link {...props} href={href} />;
   }
 
   if (href.startsWith("#")) {
-    return <a {...props} />;
+    return <a href={href} {...props} />;
   }
 
-  return <a target="_blank" rel="noopener noreferrer" {...props} />;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
+  );
 }
 
 interface RoundedImageProps extends React.ComponentProps<typeof Image> {
@@ -40,7 +47,7 @@ type MDXImgProps = {
 };
 
 function MDXImg({ src, alt = "", title, width, height, style, className }: MDXImgProps) {
-  if (!src) return null;
+  if (!src || !isLocalImageSrc(src)) return null;
 
   const numericWidth =
     typeof width === "number"
@@ -74,7 +81,8 @@ interface CodeProps extends React.HTMLAttributes<HTMLElement> {
 }
 
 function Code({ children, ...props }: CodeProps) {
-  let codeHTML = highlight(children) || "";
+  const source = typeof children === "string" ? children : "";
+  let codeHTML = highlight(source) || "";
   return <code dangerouslySetInnerHTML={{ __html: codeHTML }} {...props} />;
 }
 

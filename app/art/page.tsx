@@ -12,12 +12,24 @@ const CATEGORY = {
   "professional-animation": "Production",
 } as const;
 
+const SAFE_GALLERY_KEY =
+  /^(personal|professional-animation)\/[A-Za-z0-9._/ -]+\.(jpe?g|png|gif|webp)$/i;
+
 function parseKey(key: string) {
+  if (
+    !SAFE_GALLERY_KEY.test(key) ||
+    key.includes("..") ||
+    key.includes("//") ||
+    key.includes("\\")
+  ) {
+    throw new Error("Invalid gallery key");
+  }
+
   const parts = key.split("/");
   const root = parts[0];
   const category = CATEGORY[root as keyof typeof CATEGORY];
   if (!category || parts.some((part) => !part)) {
-    throw new Error(`Invalid gallery key: ${key}`);
+    throw new Error("Invalid gallery key");
   }
   if (root === "personal" && parts.length === 2) {
     return { category, folder: "", file: parts[1] };
@@ -25,7 +37,7 @@ function parseKey(key: string) {
   if (parts.length === 3) {
     return { category, folder: parts[1], file: parts[2] };
   }
-  throw new Error(`Invalid gallery key: ${key}`);
+  throw new Error("Invalid gallery key");
 }
 
 async function getImages(): Promise<ArtItem[]> {
@@ -70,7 +82,7 @@ export default async function ArtPage() {
       <div className="py-8">
         <GalleryClient
           initialItems={[]}
-          error={error instanceof Error ? error.message : String(error)}
+          error="Could not load the gallery."
         />
       </div>
     );

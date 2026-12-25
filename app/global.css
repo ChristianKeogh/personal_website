@@ -148,3 +148,57 @@ table {
 .title {
   text-wrap: balance;
 }
+
+.prose .post-justify {
+  text-align: justify;
+}
+
+.prose .post-caption {
+  text-align: center;
+  font-style: italic;
+}
+
+.prose .post-quote {
+  padding: 0 20px;
+  font-style: italic;
+}
+
+.prose .post-img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.prose .post-img-40 {
+  max-width: 40%;
+}
+
+.prose .post-img-50 {
+  width: 50%;
+}
+
+.prose .post-img-60 {
+  max-width: 60%;
+}
+
+.prose .post-img-180 {
+  width: 180px;
+  max-width: 180px;
+}
+
+.prose .post-img-207 {
+  width: 207px;
+  max-width: 207px;
+}
+
+.prose .post-logo {
+  display: block;
+  width: 80%;
+  height: 80px;
+  margin-left: auto;
+  margin-right: auto;
+  object-fit: cover;
+  object-position: center;
+}
